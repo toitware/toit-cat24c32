@@ -20,7 +20,7 @@ main:
   eeprom := cat24c32.Cat24c32 device
 
   eeprom[0] = 0x63
-  eeprom.write 4 #[ 1, 2 3 ]
+  eeprom.write 4 #[1, 2, 3]
   8.repeat: print eeprom[it]
   print (eeprom.read 0 --size=10)
 ```
