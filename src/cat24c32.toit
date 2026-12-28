@@ -50,7 +50,7 @@ class Cat24c32:
   */
   read address/int --size=1 -> ByteArray:
     if size < 0: throw "INVALID_ARGUMENT"
-    if not 0 <= address << address + size <= SIZE: throw "OUT_OF_RANGE"
+    if not 0 <= address <= SIZE - size: throw "OUT_OF_RANGE"
     if size == 0: return #[]
     return try_: return device_.read-address #[ address >> 8, address & 0xFF ] size
 
@@ -59,7 +59,7 @@ class Cat24c32:
   The address must satisfy 0 <= $address <= $SIZE - ($bytes).size.
   */
   write address/int bytes/ByteArray -> none:
-    if not 0 <= address << address + bytes.size <= SIZE: throw "OUT_OF_RANGE"
+    if not 0 <= address <= SIZE - bytes.size: throw "OUT_OF_RANGE"
     if bytes.size == 0: return
     // The device is split into pages of 32 bytes.
     // Never write across page boundaries. The device would just wrap around.
@@ -86,8 +86,8 @@ class Cat24c32:
   try_ [block]:
     // After a write the device is offline for up to MAX_WRITE_OFFLINE_MS_.
     // Try the operation, but be ok if it fails.
-    now := Time.monotonic-us
-    while last-write-us_ + MAX-WRITE-OFFLINE-US_ >= now:
+    deadline := last-write-us_ + MAX-WRITE-OFFLINE-US_
+    while Time.monotonic-us <= deadline:
       catch: return block.call
       sleep --ms=1
     // If the device should have written, just do the operation.
